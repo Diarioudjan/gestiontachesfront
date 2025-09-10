@@ -10,6 +10,8 @@ export default function TaskModal({ task, members, onSave, onClose }) {
     assignee: ''
   })
 
+  console.log('TaskModal - Membres reçus:', members)
+
   useEffect(() => {
     if (task) {
       setFormData({
@@ -22,7 +24,21 @@ export default function TaskModal({ task, members, onSave, onClose }) {
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    onSave(formData)
+    
+    // Validation basique
+    if (!formData.title.trim()) {
+      alert('Le titre est requis')
+      return
+    }
+    
+    // Préparer les données
+    const taskData = {
+      ...formData,
+      dueDate: formData.dueDate || null,
+      assignee: formData.assignee || null
+    }
+    
+    onSave(taskData)
   }
 
   return (
@@ -68,9 +84,13 @@ export default function TaskModal({ task, members, onSave, onClose }) {
             onChange={(e) => setFormData({...formData, assignee: e.target.value})}
           >
             <option value="">Non assigné</option>
-            {members.map(member => (
-              <option key={member._id} value={member._id}>{member.name}</option>
-            ))}
+            {members && members.length > 0 ? (
+              members.map(member => (
+                <option key={member._id} value={member._id}>{member.name}</option>
+              ))
+            ) : (
+              <option disabled>Aucun membre disponible</option>
+            )}
           </select>
           <div className="modal-actions">
             <button type="submit">Sauvegarder</button>
